@@ -1,0 +1,9 @@
+customer_id,full_name,email,phone_number,created_date,status,email_is_valid,_processed_at
+1001,John Doe,john.doe@email.com,+15550101,2024-01-15,active,True,2026-02-07 17:46:20.795736
+1002,Jane Smith,jane.smith@email.com,5550102,2024-01-16,active,True,2026-02-07 17:46:20.795736
+1003,Bob Johnson,bob@email,+15550103,2024-01-17,inactive,False,2026-02-07 17:46:20.795736
+1004,Alice Williams,alice.williams@email.com,,2024-01-18,active,True,2026-02-07 17:46:20.795736
+1005,Charlie Brown,charlie.brown@email.com,+15550105,,active,True,2026-02-07 17:46:20.795736
+1006,Diana Prince,diana.prince@email.com,+15550106,2024-01-19,active,True,2026-02-07 17:46:20.795736
+1007,Eve Davis,,+15550107,2024-01-20,pending,False,2026-02-07 17:46:20.795736
+1008,Frank Miller,frank.miller@email.com,+15550108,2024-01-21,active,True,2026-02-07 17:46:20.795736

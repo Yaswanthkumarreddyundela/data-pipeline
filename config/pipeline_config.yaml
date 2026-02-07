@@ -1,0 +1,98 @@
+pipeline:
+  name: "customer_data_ingestion"
+  version: "1.0"
+  log_level: "INFO"
+
+database:
+  type: "sqlite"  # Options: sqlite, postgresql
+  sqlite_path: "data/processed/pipeline.db"
+  # PostgreSQL connection (uncomment if using PostgreSQL)
+  # host: "localhost"
+  # port: 5432
+  # database: "data_pipeline"
+  # user: "pipeline_user"
+  # password: "your_password"
+
+sources:
+  csv_files:
+    enabled: true
+    paths:
+      - "data/raw/customers.csv"
+      - "data/raw/transactions.csv"
+    encoding: "utf-8"
+    delimiter: ","
+    
+  excel_files:
+    enabled: false  # Disabled for demo
+    paths:
+      - "data/raw/inventory.xlsx"
+    sheet_name: 0  # 0 for first sheet, or specify sheet name
+    
+  json_api:
+    enabled: false  # Disabled for demo - requires network access
+    endpoints:
+      - url: "https://jsonplaceholder.typicode.com/users"
+        method: "GET"
+        table_name: "api_users"
+        timeout: 30
+    headers:
+      User-Agent: "DataPipeline/1.0"
+    # Add authentication if needed
+    # auth:
+    #   type: "bearer"  # Options: bearer, basic
+    #   token: "your_token_here"
+    
+  log_files:
+    enabled: true
+    paths:
+      - "data/raw/application.log"
+    pattern: "(?P<timestamp>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})\\s+(?P<level>\\w+)\\s+(?P<message>.*)"
+    table_name: "application_logs"
+
+cleaning_rules:
+  global:
+    remove_duplicates: true
+    handle_missing:
+      strategy: "fill"  # Options: drop, fill, flag
+      fill_value: null
+    
+  column_mappings:
+    # Rename columns for consistency
+    customers:
+      "Customer ID": "customer_id"
+      "Full Name": "full_name"
+      "Email Address": "email"
+      "Phone": "phone_number"
+      
+  data_types:
+    # Enforce data types
+    customers:
+      customer_id: "int64"
+      email: "string"
+      created_date: "datetime64"
+      
+  validations:
+    # Validation rules
+    customers:
+      email:
+        type: "email"
+        required: true
+      phone_number:
+        type: "regex"
+        pattern: "^\\+?[1-9]\\d{1,14}$"
+        
+  transformations:
+    # Custom transformations
+    customers:
+      - column: "email"
+        operation: "lowercase"
+      - column: "full_name"
+        operation: "trim"
+      - column: "phone_number"
+        operation: "remove_special_chars"
+
+output:
+  save_to_database: true
+  export_csv: true
+  csv_export_path: "data/processed/cleaned/"
+  create_metadata: true
